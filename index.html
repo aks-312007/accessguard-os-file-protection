@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AccessGuard OS — File Protection & Access Control Simulation</title>
+  <meta name="description" content="Interactive step-by-step File Protection and Access Control simulation for OSPP Lab ESA by Akshay Kanhayya Kulkarni (SRN: 02FE26BCS422)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient backdrop -->
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name">AccessGuard OS</span>
+            <span class="chip chip-indigo">OSPP Lab ESA</span>
+          </div>
+          <p class="brand-subtitle">File Protection &amp; Access Control Simulator</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="student-badge" title="Student Details">
+          <span class="student-avatar" aria-hidden="true">AK</span>
+          <div class="student-meta">
+            <span class="student-name">Akshay Kanhayya Kulkarni</span>
+            <span class="student-srn">SRN: 02FE26BCS422</span>
+          </div>
+        </div>
+        <button id="btn-header-guide" class="btn btn-ghost btn-sm" type="button" title="Jump to simple English guide">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span>Guide</span>
+        </button>
+        <button id="btn-header-reset" class="btn btn-outline btn-sm" type="button" title="Reset all users, files, and simulation">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Brief Introduction & Quick Scenarios -->
+    <section class="intro-card" aria-label="Introduction">
+      <div class="intro-top">
+        <div class="intro-copy">
+          <h1>How Does an OS Protect Your Files?</h1>
+          <p>
+            Whenever someone tries to <strong>read</strong>, <strong>write</strong>, or <strong>execute</strong> a file,
+            the Operating System runs a security check before touching the data. Choose a user, a file, and a permission
+            below — then click <strong>Run Access Check</strong> to watch every step live.
+          </p>
+        </div>
+        <div class="rwx-legend" aria-label="Permission bits legend">
+          <div class="legend-item">
+            <span class="perm-pill perm-r">R</span>
+            <div>
+              <strong>Read</strong>
+              <small>Value 4 · View</small>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="perm-pill perm-w">W</span>
+            <div>
+              <strong>Write</strong>
+              <small>Value 2 · Edit</small>
+            </div>
+          </div>
+          <div class="legend-item">
+            <span class="perm-pill perm-x">X</span>
+            <div>
+              <strong>Execute</strong>
+              <small>Value 1 · Run</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="presets-bar">
+        <span class="presets-label">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Try quick scenarios:
+        </span>
+        <div id="presets-list" class="presets-list"></div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Simulation Workspace -->
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: Request Builder + Add User/File -->
+      <aside class="left-column">
+        <!-- Card 1: Access Request Input Fields -->
+        <section class="card control-card" aria-labelledby="req-heading">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="step-tag">1</span>
+              <h2 id="req-heading">Access Request</h2>
+            </div>
+            <button id="btn-random-input" class="btn btn-text btn-xs" type="button" title="Load a different input combination">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8"/>
+                <line x1="4" y1="20" x2="21" y2="3"/>
+                <polyline points="21 16 21 21 16 21"/>
+                <line x1="15" y1="15" x2="21" y2="21"/>
+                <line x1="4" y1="4" x2="9" y2="9"/>
+              </svg>
+              Try different
+            </button>
+          </div>
+
+          <form id="access-form" class="form-stack" autocomplete="off">
+            <!-- User Input -->
+            <div class="field">
+              <div class="field-label-row">
+                <label for="input-user">User Name</label>
+                <span id="selected-user-meta" class="field-hint">Select or type</span>
+              </div>
+              <div class="input-combo">
+                <span class="input-icon" aria-hidden="true">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                  </svg>
+                </span>
+                <input id="input-user" type="text" list="users-datalist" placeholder="e.g., akshay, priya, guest..." required />
+                <datalist id="users-datalist"></datalist>
+              </div>
+              <div id="user-quick-chips" class="quick-chips" aria-label="Available users"></div>
+            </div>
+
+            <!-- File Input -->
+            <div class="field">
+              <div class="field-label-row">
+                <label for="input-file">File Name</label>
+                <span id="selected-file-meta" class="field-hint mono">Select or type</span>
+              </div>
+              <div class="input-combo">
+                <span class="input-icon" aria-hidden="true">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                  </svg>
+                </span>
+                <input id="input-file" type="text" list="files-datalist" placeholder="e.g., os_lab.c, marks.xlsx..." required />
+                <datalist id="files-datalist"></datalist>
+              </div>
+              <div id="file-quick-chips" class="quick-chips" aria-label="Available files"></div>
+            </div>
+
+            <!-- Permission Selector -->
+            <div class="field">
+              <div class="field-label-row">
+                <span>Requested Permission</span>
+                <span class="field-hint">What action to try?</span>
+              </div>
+              <div class="perm-selector" role="radiogroup" aria-label="Permission type">
+                <button type="button" class="perm-card active" data-perm="r" role="radio" aria-checked="true">
+                  <span class="perm-pill perm-r">R</span>
+                  <strong>Read</strong>
+                  <small>Open &amp; view</small>
+                </button>
+                <button type="button" class="perm-card" data-perm="w" role="radio" aria-checked="false">
+                  <span class="perm-pill perm-w">W</span>
+                  <strong>Write</strong>
+                  <small>Edit &amp; save</small>
+                </button>
+                <button type="button" class="perm-card" data-perm="x" role="radio" aria-checked="false">
+                  <span class="perm-pill perm-x">X</span>
+                  <strong>Execute</strong>
+                  <small>Run program</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Protection Model Toggle -->
+            <div class="field">
+              <div class="field-label-row">
+                <span>Protection Model</span>
+                <span id="model-hint" class="field-hint">Standard Unix bits</span>
+              </div>
+              <div class="segmented-control" role="tablist" aria-label="Protection model">
+                <button type="button" class="seg-btn active" data-model="posix" role="tab" aria-selected="true">
+                  POSIX (Owner/Group/Others)
+                </button>
+                <button type="button" class="seg-btn" data-model="acl" role="tab" aria-selected="false">
+                  ACL + POSIX
+                </button>
+              </div>
+            </div>
+
+            <!-- Speed & Execute CTA -->
+            <div class="execute-row">
+              <button id="btn-run-check" class="btn btn-primary btn-lg" type="submit">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"/>
+                </svg>
+                <span>Run Access Check</span>
+              </button>
+            </div>
+
+            <div class="playback-bar">
+              <div class="speed-control" aria-label="Animation speed">
+                <span class="playback-label">Speed</span>
+                <button type="button" class="speed-btn" data-speed="0.6">Slow</button>
+                <button type="button" class="speed-btn active" data-speed="1">Normal</button>
+                <button type="button" class="speed-btn" data-speed="1.8">Fast</button>
+              </div>
+              <div class="step-controls">
+                <button id="btn-step-mode" class="btn btn-ghost btn-xs" type="button" title="Run one step manually">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="5 4 15 12 5 20 5 4"/>
+                    <line x1="19" y1="5" x2="19" y2="19"/>
+                  </svg>
+                  Step-by-step
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Card 2: Add User / Add File Manager -->
+        <section class="card manager-card" aria-labelledby="manage-heading">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="step-tag step-tag-teal">2</span>
+              <h2 id="manage-heading">Add User or File</h2>
+            </div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Add entity">
+            <button type="button" class="tab-btn active" data-add-tab="user" role="tab" aria-selected="true">+ Add User</button>
+            <button type="button" class="tab-btn" data-add-tab="file" role="tab" aria-selected="false">+ Add File</button>
+          </div>
+
+          <!-- Add User Form -->
+          <form id="add-user-form" class="add-panel active" autocomplete="off">
+            <div class="field">
+              <label for="new-user-name">User Name</label>
+              <input id="new-user-name" type="text" placeholder="e.g., ananya" maxlength="24" required />
+            </div>
+            <div class="field-row-2">
+              <div class="field">
+                <label for="new-user-group">Primary Group</label>
+                <select id="new-user-group">
+                  <option value="students">students</option>
+                  <option value="devs">devs</option>
+                  <option value="admin">admin</option>
+                  <option value="guests">guests</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="new-user-role">Privilege Level</label>
+                <select id="new-user-role">
+                  <option value="standard">Standard User</option>
+                  <option value="superuser">Superuser (root)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-block">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="8.5" cy="7" r="4"/>
+                <line x1="20" y1="8" x2="20" y2="14"/>
+                <line x1="23" y1="11" x2="17" y2="11"/>
+              </svg>
+              Add User to System
+            </button>
+          </form>
+
+          <!-- Add File Form -->
+          <form id="add-file-form" class="add-panel" autocomplete="off">
+            <div class="field">
+              <label for="new-file-name">File Name</label>
+              <input id="new-file-name" type="text" placeholder="e.g., project.pdf or run.sh" maxlength="32" required />
+            </div>
+            <div class="field-row-2">
+              <div class="field">
+                <label for="new-file-owner">Owner</label>
+                <select id="new-file-owner"></select>
+              </div>
+              <div class="field">
+                <label for="new-file-group">Group</label>
+                <select id="new-file-group">
+                  <option value="devs">devs</option>
+                  <option value="students">students</option>
+                  <option value="admin">admin</option>
+                  <option value="guests">guests</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Interactive POSIX Bit Builder -->
+            <div class="field">
+              <div class="field-label-row">
+                <span>POSIX Permissions</span>
+                <span id="new-file-mode-preview" class="mode-badge mono">rw-r----- (640)</span>
+              </div>
+              <div class="bit-builder">
+                <div class="bit-col">
+                  <span class="bit-col-title">Owner</span>
+                  <div class="bit-toggles">
+                    <label class="bit-check"><input type="checkbox" data-scope="owner" data-bit="r" checked /><span>R</span></label>
+                    <label class="bit-check"><input type="checkbox" data-scope="owner" data-bit="w" checked /><span>W</span></label>
+                    <label class="bit-check"><input type="checkbox" data-scope="owner" data-bit="x" /><span>X</span></label>
+                  </div>
+                </div>
+                <div class="bit-col">
+                  <span class="bit-col-title">Group</span>
+                  <div class="bit-toggles">
+                    <label class="bit-check"><input type="checkbox" data-scope="group" data-bit="r" checked /><span>R</span></label>
+                    <label class="bit-check"><input type="checkbox" data-scope="group" data-bit="w" /><span>W</span></label>
+                    <label class="bit-check"><input type="checkbox" data-scope="group" data-bit="x" /><span>X</span></label>
+                  </div>
+                </div>
+                <div class="bit-col">
+                  <span class="bit-col-title">Others</span>
+                  <div class="bit-toggles">
+                    <label class="bit-check"><input type="checkbox" data-scope="others" data-bit="r" /><span>R</span></label>
+                    <label class="bit-check"><input type="checkbox" data-scope="others" data-bit="w" /><span>W</span></label>
+                    <label class="bit-check"><input type="checkbox" data-scope="others" data-bit="x" /><span>X</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional ACL Override -->
+            <div class="field acl-optional">
+              <div class="field-label-row">
+                <label for="new-file-acl-user">Optional ACL Rule</label>
+                <span class="field-hint">Specific user override</span>
+              </div>
+              <div class="acl-grid">
+                <select id="new-file-acl-user">
+                  <option value="">None</option>
+                </select>
+                <select id="new-file-acl-effect">
+                  <option value="allow">Allow</option>
+                  <option value="deny">Deny</option>
+                </select>
+                <select id="new-file-acl-perm">
+                  <option value="r">R</option>
+                  <option value="w">W</option>
+                  <option value="x">X</option>
+                  <option value="rw">RW</option>
+                  <option value="rwx">RWX</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-secondary btn-block">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <line x1="9" y1="15" x2="15" y2="15"/>
+              </svg>
+              Add File to System
+            </button>
+          </form>
+        </section>
+      </aside>
+
+      <!-- RIGHT COLUMN: Live Animated Visualization & Data Panels -->
+      <div class="right-column">
+        <!-- Hero Stage: Animated Access Control Check Pipeline -->
+        <section class="card stage-card" aria-labelledby="stage-heading">
+          <div class="stage-header">
+            <div class="stage-title-wrap">
+              <h2 id="stage-heading">Live OS Access Control Engine</h2>
+              <p id="stage-subtitle" class="stage-subtitle">
+                Ready to simulate — click <strong>Run Access Check</strong> to inspect every kernel step.
+              </p>
+            </div>
+            <div id="stage-status-pill" class="status-pill status-idle">
+              <span class="status-dot"></span>
+              <span id="stage-status-text">Ready</span>
+            </div>
+          </div>
+
+          <!-- Animated Request Token Highway -->
+          <div class="packet-highway" aria-live="polite">
+            <div class="highway-endpoint">
+              <span class="endpoint-icon user-icon" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </span>
+              <div>
+                <small>Process / User</small>
+                <strong id="hw-user">akshay</strong>
+              </div>
+            </div>
+
+            <div class="highway-track">
+              <div class="highway-line"></div>
+              <div id="highway-fill" class="highway-fill"></div>
+              <div id="request-packet" class="request-packet" aria-hidden="true">
+                <span id="packet-badge" class="packet-badge">READ</span>
+                <span id="packet-label" class="packet-label">akshay → os_lab.c</span>
+              </div>
+            </div>
+
+            <div class="highway-endpoint highway-endpoint-right">
+              <div>
+                <small>Target File</small>
+                <strong id="hw-file" class="mono">os_lab.c</strong>
+              </div>
+              <span class="endpoint-icon file-icon" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+
+          <!-- 6-Step Animated Pipeline Cards -->
+          <div id="pipeline-steps" class="pipeline-steps" aria-label="Access control check steps">
+            <!-- Populated and updated dynamically by app.js -->
+          </div>
+
+          <!-- Live POSIX 9-Bit Matrix Comparator -->
+          <div id="bit-comparator" class="bit-comparator">
+            <div class="comparator-header">
+              <div>
+                <h3>Permission Bit Inspector</h3>
+                <p id="comparator-desc">Shows which 3-bit slot the OS checks for the matched identity.</p>
+              </div>
+              <div id="comparator-mode-readout" class="mode-readout mono">
+                <span id="cmp-symbolic">rwxr-xr--</span>
+                <span class="readout-sep">|</span>
+                <span id="cmp-octal">754</span>
+              </div>
+            </div>
+            <div id="bit-slots-grid" class="bit-slots-grid">
+              <!-- Populated dynamically -->
+            </div>
+            <div id="acl-strip" class="acl-strip hidden"></div>
+          </div>
+
+          <!-- Final Verdict Banner -->
+          <div id="verdict-banner" class="verdict-banner verdict-idle" aria-live="assertive">
+            <div class="verdict-icon-wrap" id="verdict-icon-wrap" aria-hidden="true">
+              <svg class="verdict-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="verdict-content">
+              <div class="verdict-kicker" id="verdict-kicker">Awaiting execution</div>
+              <h3 id="verdict-title">Run an access check to see the OS verdict</h3>
+              <p id="verdict-reason">The engine will verify the user, inspect file metadata, match Owner/Group/Others (or ACL), and clearly explain why access is allowed or denied.</p>
+              <div id="verdict-tip" class="verdict-tip hidden"></div>
+            </div>
+            <div class="verdict-actions">
+              <button id="btn-replay" class="btn btn-outline btn-sm hidden" type="button">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                Replay
+              </button>
+              <button id="btn-try-next" class="btn btn-secondary btn-sm" type="button">
+                Try different input
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Kernel Trace Mini-Terminal -->
+          <details class="kernel-trace-box" id="kernel-trace-box" open>
+            <summary>
+              <span class="terminal-dots" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </span>
+              <span class="mono">kernel://access-check.log</span>
+              <span class="trace-toggle-hint">Live step trace</span>
+            </summary>
+            <pre id="kernel-trace" class="kernel-trace mono" aria-live="polite"></pre>
+          </details>
+        </section>
+
+        <!-- Data & Explanation Tabs Card -->
+        <section class="card explorer-card" aria-label="System state and guide">
+          <div class="explorer-tabs" role="tablist">
+            <button type="button" class="exp-tab active" data-exp-tab="matrix" role="tab" aria-selected="true">
+              Protection Matrix
+              <span id="count-files" class="count-badge">6</span>
+            </button>
+            <button type="button" class="exp-tab" data-exp-tab="users" role="tab" aria-selected="false">
+              System Users
+              <span id="count-users" class="count-badge">5</span>
+            </button>
+            <button type="button" class="exp-tab" data-exp-tab="log" role="tab" aria-selected="false">
+              Audit Log
+              <span id="count-logs" class="count-badge">0</span>
+            </button>
+            <button type="button" class="exp-tab" data-exp-tab="guide" role="tab" aria-selected="false">
+              Simple English Guide
+            </button>
+          </div>
+
+          <!-- Tab 1: Protection Matrix -->
+          <div id="panel-matrix" class="exp-panel active">
+            <div class="panel-toolbar">
+              <p class="panel-note">Click any file row to load it into the simulator. Click any <strong>R / W / X</strong> badge to toggle permissions live and test again!</p>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>File Name</th>
+                    <th>Owner</th>
+                    <th>Group</th>
+                    <th>Owner Bits</th>
+                    <th>Group Bits</th>
+                    <th>Others Bits</th>
+                    <th>Mode</th>
+                    <th>ACL</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="matrix-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab 2: System Users -->
+          <div id="panel-users" class="exp-panel">
+            <div class="panel-toolbar">
+              <p class="panel-note">Click any user card to select them for the next access check. Superuser (<code>root</code>) bypasses standard POSIX permission checks.</p>
+            </div>
+            <div id="users-grid" class="users-grid"></div>
+          </div>
+
+          <!-- Tab 3: Audit Log -->
+          <div id="panel-log" class="exp-panel">
+            <div class="panel-toolbar panel-toolbar-split">
+              <div class="log-filters">
+                <button type="button" class="filter-chip active" data-log-filter="all">All</button>
+                <button type="button" class="filter-chip" data-log-filter="allowed">Allowed</button>
+                <button type="button" class="filter-chip" data-log-filter="denied">Denied</button>
+              </div>
+              <button id="btn-clear-log" class="btn btn-text btn-xs" type="button">Clear log</button>
+            </div>
+            <div id="log-list" class="log-list"></div>
+          </div>
+
+          <!-- Tab 4: Simple English Guide -->
+          <div id="panel-guide" class="exp-panel">
+            <div class="guide-grid">
+              <article class="guide-card">
+                <div class="guide-icon guide-indigo">01</div>
+                <h3>What is File Protection?</h3>
+                <p>File protection makes sure only authorized users can open, edit, or run a file. It stops accidental deletion, keeps private files safe, and prevents unauthorized programs from running.</p>
+              </article>
+              <article class="guide-card">
+                <div class="guide-icon guide-emerald">02</div>
+                <h3>Who Are Owner, Group &amp; Others?</h3>
+                <ul>
+                  <li><strong>Owner (u):</strong> The user who created or owns the file.</li>
+                  <li><strong>Group (g):</strong> A team of users sharing access (like <code>devs</code> or <code>students</code>).</li>
+                  <li><strong>Others (o):</strong> Everyone else on the computer.</li>
+                </ul>
+              </article>
+              <article class="guide-card">
+                <div class="guide-icon guide-amber">03</div>
+                <h3>How Octal Numbers Work (chmod)</h3>
+                <p>Each permission has a simple number: <strong>R = 4</strong>, <strong>W = 2</strong>, <strong>X = 1</strong>. Add them up for each group:</p>
+                <div class="octal-examples mono">
+                  <span><strong>7</strong> = 4+2+1 (rwx)</span>
+                  <span><strong>6</strong> = 4+2 (rw-)</span>
+                  <span><strong>5</strong> = 4+1 (r-x)</span>
+                  <span><strong>4</strong> = 4 (r--)</span>
+                  <span><strong>0</strong> = none (---)</span>
+                </div>
+              </article>
+              <article class="guide-card">
+                <div class="guide-icon guide-rose">04</div>
+                <h3>POSIX vs ACL (Access Control List)</h3>
+                <p>Standard <strong>POSIX</strong> checks Owner → Group → Others (first match wins). <strong>ACL</strong> lets you add extra per-user rules (e.g., explicitly allow or deny one specific person without changing group permissions).</p>
+              </article>
+              <article class="guide-card guide-card-wide">
+                <div class="guide-icon guide-teal">05</div>
+                <h3>How the Decision Order Works (Step by Step)</h3>
+                <ol class="guide-flow">
+                  <li><strong>Authenticate User:</strong> Does the user exist in the OS? If not, access is <em>Denied</em>.</li>
+                  <li><strong>Locate File:</strong> Does the file exist? Load its owner, group, and permission bits.</li>
+                  <li><strong>Check Root / ACL:</strong> Superuser (<code>root</code>) gets full access in POSIX mode. In ACL mode, an explicit user rule overrides standard bits.</li>
+                  <li><strong>Match Identity:</strong> Check if the user is the <em>Owner</em>, in the file's <em>Group</em>, or in <em>Others</em>.</li>
+                  <li><strong>Test Requested Bit:</strong> Check whether the required bit (<code>R</code>, <code>W</code>, or <code>X</code>) is set to <code>1</code> (ON) or <code>0</code> (OFF).</li>
+                  <li><strong>Grant or Deny:</strong> Return the final OS decision and write an audit log entry.</li>
+                </ol>
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>OSPP Lab ESA</strong> · File Protection &amp; Access Control Interactive Simulation
+      </div>
+      <div>
+        Developed by <strong>Akshay Kanhayya Kulkarni</strong> · SRN: <span class="mono">02FE26BCS422</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
